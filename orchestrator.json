@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "1.0",
+  "type": "orchestrations",
+  "slug": "enterprise-product-pod",
+  "name": "enterprise-product-pod",
+  "displayName": "Enterprise Product Delivery Pod",
+  "version": "1.0.0",
+  "category": "enterprise-sdlc",
+  "publisherTier": "official_optional",
+  "removable": true,
+  "entryStageId": "ba_requirements",
+  "audience": "system_only",
+  "description": "Real-world top-tech delivery pod: BA Requirements -> Team Lead Plan -> 10 parallel Developers (API, UI/UX, Database, Node.js, JS) -> 3 parallel QA Manual tracks -> BA Sign-Off -> DevOps Deployment.",
+  "stages": [
+    {
+      "id": "ba_requirements",
+      "name": "1. BA Requirements",
+      "kind": "sequential",
+      "executionMode": "sequential",
+      "condition": "always",
+      "enabled": true,
+      "maxAgents": 1,
+      "assignedAgents": [
+        "ba-agent"
+      ],
+      "boundSkills": [],
+      "prompt": "Act strictly as BA Agent (read-only; zero code edits). Produce a Working-Backwards Requirements Spec containing: (1) Problem & Personas, (2) Numbered Requirements REQ-01..N with testable Given/When/Then acceptance criteria across UI/UX, API behavior, and SQL persistence, (3) Business edge cases & error copy expectations, and (4) Explicit Non-Goals (out of scope).",
+      "nextStages": [
+        "team_lead_architecture"
+      ]
+    },
+    {
+      "id": "team_lead_architecture",
+      "name": "2. Team Lead Architecture & Plan",
+      "kind": "sequential",
+      "executionMode": "sequential",
+      "condition": "always",
+      "enabled": true,
+      "maxAgents": 1,
+      "assignedAgents": [
+        "team-lead-agent"
+      ],
+      "boundSkills": [],
+      "prompt": "Act strictly as Team Lead Agent (read-only; zero code edits). Inspect the repository and lock cross-layer technical contracts upfront before coding: (1) Database/SQL schema, constraints & indexes, (2) API/Node.js endpoint, validation & status code contracts, (3) JavaScript shared utility contracts, and (4) UI/UX React.js modular component tree & URL-param state retention. Shard work into up to 10 conflict-free parallel developer lanes (W1..W10) with strictly disjoint ownedPaths[].",
+      "nextStages": [
+        "parallel_developers"
+      ]
+    },
+    {
+      "id": "parallel_developers",
+      "name": "3. Developers (Node.js, JS, React.js & SQL)",
+      "kind": "parallel",
+      "executionMode": "parallel",
+      "condition": "always",
+      "enabled": true,
+      "maxAgents": 10,
+      "assignedAgents": [
+        "api-agent",
+        "ui-ux-agent",
+        "database-agent",
+        "nodejs-agent",
+        "javascript-agent",
+        "senior-fullstack-engineer"
+      ],
+      "boundSkills": [],
+      "prompt": "Execute Team Lead's locked contracts across up to 10 parallel specialist developer lanes with strictly disjoint ownedPaths[] (API/Node.js backend via api-agent & nodejs-agent, React UI/UX via ui-ux-agent, SQL schemas/migrations via database-agent, shared JS utilities via javascript-agent, and integration + green typecheck/build verification via senior-fullstack-engineer). Load relevant skills dynamically via load_skill as needed.",
+      "nextStages": [
+        "qa_manual_verification"
+      ]
+    },
+    {
+      "id": "qa_manual_verification",
+      "name": "4. QA Manual Verification",
+      "kind": "gate",
+      "executionMode": "parallel",
+      "condition": "always",
+      "enabled": true,
+      "maxAgents": 3,
+      "assignedAgents": [
+        "qa-agent"
+      ],
+      "boundSkills": [],
+      "failBackToLastDeveloper": true,
+      "failStageId": "parallel_developers",
+      "prompt": "Execute 3 parallel Manual QA verification tracks WITHOUT modifying application source code: Track 1 (Functional & E2E Journeys across UI/UX, API, JS & SQL matching REQ-01..N), Track 2 (Negative, Validation/Auth HTTP 4xx, Concurrency, SQL constraint edge cases & Refresh URL retention), Track 3 (UI/UX layout, loading/error states, zero console errors & visual consistency). Load skills dynamically as needed and emit qa_manual_verdict (PASSED or FAILED with exact repro steps).",
+      "nextStages": [
+        "ba_uat_signoff"
+      ]
+    },
+    {
+      "id": "ba_uat_signoff",
+      "name": "5. BA Acceptance Sign-Off",
+      "kind": "sequential",
+      "executionMode": "sequential",
+      "condition": "on_pass",
+      "enabled": true,
+      "maxAgents": 1,
+      "assignedAgents": [
+        "ba-agent"
+      ],
+      "boundSkills": [],
+      "prompt": "Act strictly as BA Agent (read-only). Audit delivered functionality and all 3 QA verification reports against Stage 1 REQ-01..N Given/When/Then acceptance criteria. Confirm zero scope gaps and emit final ba_uat_signoff verdict (APPROVED or GAPS_FOUND) before DevOps deployment.",
+      "nextStages": [
+        "devops_deployment"
+      ]
+    },
+    {
+      "id": "devops_deployment",
+      "name": "6. DevOps Deployment & Release",
+      "kind": "sequential",
+      "executionMode": "sequential",
+      "condition": "on_pass",
+      "enabled": true,
+      "maxAgents": 1,
+      "assignedAgents": [
+        "devops-agent"
+      ],
+      "boundSkills": [],
+      "prompt": "Act strictly as DevOps Agent after BA acceptance approval. Verify production build, container/cloud manifests (Dockerfile, Kubernetes/Formation/CI configs without touching application source code), execute deployment/rollout commands cleanly, verify live health probes and migrations, and emit a structured devops_release_report with rollback details.",
+      "nextStages": []
+    }
+  ],
+  "author": "Amar Kumar Singh <amar@ostrojs.com> (https://github.com/OstroCowork)",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/OstroCowork/enterprise-product-pod#readme",
+  "bugs": {
+    "url": "https://github.com/OstroCowork/enterprise-product-pod/issues"
+  },
+  "repository": {
+    "type": "git",
+    "provider": "github",
+    "url": "https://github.com/OstroCowork/enterprise-product-pod.git",
+    "directory": "",
+    "branch": "main",
+    "browseUrl": "https://github.com/OstroCowork/enterprise-product-pod"
+  }
+}

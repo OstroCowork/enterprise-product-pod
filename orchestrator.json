@@ -15,6 +15,20 @@
     "smallWorkspaceMaxEntries": 8,
     "defaultMaxOutputTokens": 4096,
     "stageSummaryMaxChars": 1600,
+    "compactAgentRules": [
+      {
+        "matchRegex": "\\b(ui|ux|react|home\\s*page|homepage|dashboard|frontend|html|css|view)\\b",
+        "agentIds": ["ui-ux-agent"]
+      },
+      {
+        "matchRegex": "\\b(db|database|sql|sqlite|postgres|schema|migration|table)\\b",
+        "agentIds": ["database-agent"]
+      },
+      {
+        "matchRegex": "\\b(api|endpoint|route|socket|websocket|ws|backend|server|express|node)\\b",
+        "agentIds": ["api-agent"]
+      }
+    ],
     "reuseSummaryHint": "Reuse verified facts from Prior Stage Output; avoid re-reading unchanged files and output concise bullets/tables only (never echo full file contents).",
     "leadDirectiveTemplate": "Conditional stages: {{conditionalStages}}. End your reply with ONLY required downstream stage ids in <needed_stages>[\"stage-id\"]</needed_stages> (omit DevOps unless deploy/release is requested; omit BA Sign-Off unless BA intake ran).",
     "intentRoutes": [

@@ -13,8 +13,8 @@
   "description": "Real-world top-tech delivery pod: BA Requirements -> Team Lead Plan -> 10 parallel Developers (API, UI/UX, Database, Node.js, JS) -> 3 parallel QA Manual tracks -> BA Sign-Off -> DevOps Deployment.",
   "routingPolicy": {
     "smallWorkspaceMaxEntries": 8,
-    "defaultMaxOutputTokens": 1800,
-    "stageSummaryMaxChars": 1400,
+    "defaultMaxOutputTokens": 4096,
+    "stageSummaryMaxChars": 1600,
     "reuseSummaryHint": "Reuse verified facts from Prior Stage Output; avoid re-reading unchanged files and output concise bullets/tables only (never echo full file contents).",
     "leadDirectiveTemplate": "Conditional stages: {{conditionalStages}}. End your reply with ONLY required downstream stage ids in <needed_stages>[\"stage-id\"]</needed_stages> (omit DevOps unless deploy/release is requested; omit BA Sign-Off unless BA intake ran).",
     "intentRoutes": [
@@ -24,7 +24,7 @@
         "excludeRegex": "\\b(implement|build|create|add|write|edit|fix|refactor|update|change|modify|delete|remove|migrate|scaffold|patch|deploy)\\b",
         "stageIds": ["team_lead_architecture"],
         "stageModeOverride": "read_only",
-        "maxOutputTokens": 900,
+        "maxOutputTokens": 2500,
         "focusDirective": "## Focused Responsibility: Read-Only Code Review\nDownstream BA, Developers, QA, and DevOps stages are skipped.\nBatch-read only relevant files once (zero edits) and return a concise prioritized list (max 15 bullets): bugs, security issues, and concrete improvements with file paths."
       },
       {
@@ -33,7 +33,7 @@
         "excludeRegex": "\\b(implement|build|create|add|edit|fix|refactor|update|modify|delete|remove|migrate|deploy)\\b",
         "stageIds": ["qa_manual_verification"],
         "stageModeOverride": "read_only",
-        "maxOutputTokens": 900,
+        "maxOutputTokens": 2500,
         "focusDirective": "## Focused Responsibility: API & QA Verification Only\nDownstream BA, Lead, Developers, and DevOps stages are skipped.\nVerify routes, tests, or endpoints cleanly once without modifying code and report a compact Markdown table: Endpoint/Check | Status | Evidence."
       },
       {
@@ -42,7 +42,7 @@
         "excludeRegex": "\\b(implement|build|create\\s+(?:api|ui|app|socket|page|endpoint|table|feature)|edit|fix|refactor|deploy)\\b",
         "stageIds": ["ba_requirements"],
         "stageModeOverride": "read_only",
-        "maxOutputTokens": 1000,
+        "maxOutputTokens": 2500,
         "focusDirective": "## Focused Responsibility: BA Requirements Only\nDeliver concise REQ-01..N acceptance criteria and edge cases (max 25 bullets). Do not inspect code files unless needed."
       },
       {
@@ -50,7 +50,7 @@
         "matchRegex": "\\b(deploy|deployment|docker|dockerfile|k8s|kubernetes|helm|ci\\/?cd|rollout|publish)\\b",
         "excludeRegex": "\\b(implement|add\\s+feature|create\\s+api|add\\s+api|react|socket|home\\s*page|fix\\s+bug)\\b",
         "stageIds": ["devops_deployment"],
-        "maxOutputTokens": 1000
+        "maxOutputTokens": 4096
       }
     ],
     "domainRules": [
@@ -96,7 +96,7 @@
       "roleMode": "read_only",
       "isLeadPlanner": true,
       "domainTags": ["ba"],
-      "maxOutputTokens": 1100,
+      "maxOutputTokens": 2800,
       "enabled": true,
       "maxAgents": 1,
       "assignedAgents": [
@@ -117,7 +117,7 @@
       "roleMode": "read_only",
       "isLeadPlanner": true,
       "domainTags": ["lead"],
-      "maxOutputTokens": 1200,
+      "maxOutputTokens": 3500,
       "enabled": true,
       "maxAgents": 1,
       "assignedAgents": [
@@ -138,7 +138,7 @@
       "roleMode": "write",
       "domainTags": ["dev", "api", "ui", "db"],
       "compactWhenSmall": true,
-      "maxOutputTokens": 2400,
+      "maxOutputTokens": 8192,
       "enabled": true,
       "maxAgents": 10,
       "assignedAgents": [
@@ -164,7 +164,7 @@
       "roleMode": "read_only",
       "domainTags": ["qa"],
       "compactWhenSmall": true,
-      "maxOutputTokens": 1100,
+      "maxOutputTokens": 3500,
       "enabled": true,
       "maxAgents": 3,
       "assignedAgents": [
@@ -186,7 +186,7 @@
       "condition": "when_needed",
       "roleMode": "read_only",
       "domainTags": ["uat"],
-      "maxOutputTokens": 800,
+      "maxOutputTokens": 2500,
       "enabled": true,
       "maxAgents": 1,
       "assignedAgents": [
@@ -206,7 +206,7 @@
       "condition": "when_needed",
       "roleMode": "write",
       "domainTags": ["devops"],
-      "maxOutputTokens": 1000,
+      "maxOutputTokens": 4096,
       "enabled": true,
       "maxAgents": 1,
       "assignedAgents": [

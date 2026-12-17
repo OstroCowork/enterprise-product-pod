@@ -17,7 +17,7 @@
       "name": "1. BA Requirements",
       "kind": "sequential",
       "executionMode": "sequential",
-      "condition": "always",
+      "condition": "when_needed",
       "enabled": true,
       "maxAgents": 1,
       "assignedAgents": [
@@ -34,7 +34,7 @@
       "name": "2. Team Lead Architecture & Plan",
       "kind": "sequential",
       "executionMode": "sequential",
-      "condition": "always",
+      "condition": "when_needed",
       "enabled": true,
       "maxAgents": 1,
       "assignedAgents": [
@@ -51,7 +51,7 @@
       "name": "3. Developers (Node.js, JS, React.js & SQL)",
       "kind": "parallel",
       "executionMode": "parallel",
-      "condition": "always",
+      "condition": "when_needed",
       "enabled": true,
       "maxAgents": 10,
       "assignedAgents": [
@@ -73,7 +73,7 @@
       "name": "4. QA Manual Verification",
       "kind": "gate",
       "executionMode": "parallel",
-      "condition": "always",
+      "condition": "when_needed",
       "enabled": true,
       "maxAgents": 3,
       "assignedAgents": [
@@ -92,7 +92,7 @@
       "name": "5. BA Acceptance Sign-Off",
       "kind": "sequential",
       "executionMode": "sequential",
-      "condition": "on_pass",
+      "condition": "when_needed",
       "enabled": true,
       "maxAgents": 1,
       "assignedAgents": [
@@ -109,7 +109,7 @@
       "name": "6. DevOps Deployment & Release",
       "kind": "sequential",
       "executionMode": "sequential",
-      "condition": "on_pass",
+      "condition": "when_needed",
       "enabled": true,
       "maxAgents": 1,
       "assignedAgents": [

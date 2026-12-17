@@ -11,6 +11,81 @@
   "entryStageId": "ba_requirements",
   "audience": "system_only",
   "description": "Real-world top-tech delivery pod: BA Requirements -> Team Lead Plan -> 10 parallel Developers (API, UI/UX, Database, Node.js, JS) -> 3 parallel QA Manual tracks -> BA Sign-Off -> DevOps Deployment.",
+  "routingPolicy": {
+    "smallWorkspaceMaxEntries": 8,
+    "defaultMaxOutputTokens": 1800,
+    "stageSummaryMaxChars": 1400,
+    "reuseSummaryHint": "Reuse verified facts from Prior Stage Output; avoid re-reading unchanged files and output concise bullets/tables only (never echo full file contents).",
+    "leadDirectiveTemplate": "Conditional stages: {{conditionalStages}}. End your reply with ONLY required downstream stage ids in <needed_stages>[\"stage-id\"]</needed_stages> (omit DevOps unless deploy/release is requested; omit BA Sign-Off unless BA intake ran).",
+    "intentRoutes": [
+      {
+        "id": "code_review",
+        "matchRegex": "\\b(review|audit|inspect|analyze|analyse|explain|summarize|walkthrough)\\b",
+        "excludeRegex": "\\b(implement|build|create|add|write|edit|fix|refactor|update|change|modify|delete|remove|migrate|scaffold|patch|deploy)\\b",
+        "stageIds": ["team_lead_architecture"],
+        "stageModeOverride": "read_only",
+        "maxOutputTokens": 900,
+        "focusDirective": "## Focused Responsibility: Read-Only Code Review\nDownstream BA, Developers, QA, and DevOps stages are skipped.\nBatch-read only relevant files once (zero edits) and return a concise prioritized list (max 15 bullets): bugs, security issues, and concrete improvements with file paths."
+      },
+      {
+        "id": "api_qa_check",
+        "matchRegex": "\\b(check\\s+(?:the\\s+)?(?:apis?|endpoints?|routes?|server)|run\\s+(?:manual\\s+)?qa|verify\\s+(?:apis?|endpoints?|routes?|tests?)|manual\\s+qa|test\\s+(?:apis?|endpoints?))\\b",
+        "excludeRegex": "\\b(implement|build|create|add|edit|fix|refactor|update|modify|delete|remove|migrate|deploy)\\b",
+        "stageIds": ["qa_manual_verification"],
+        "stageModeOverride": "read_only",
+        "maxOutputTokens": 900,
+        "focusDirective": "## Focused Responsibility: API & QA Verification Only\nDownstream BA, Lead, Developers, and DevOps stages are skipped.\nVerify routes, tests, or endpoints cleanly once without modifying code and report a compact Markdown table: Endpoint/Check | Status | Evidence."
+      },
+      {
+        "id": "ba_only",
+        "matchRegex": "\\b(requirements?|prd|user\\s+stor(?:y|ies)|acceptance\\s+criteria|business\\s+analysis|uat|\\bba\\b)\\b",
+        "excludeRegex": "\\b(implement|build|create\\s+(?:api|ui|app|socket|page|endpoint|table|feature)|edit|fix|refactor|deploy)\\b",
+        "stageIds": ["ba_requirements"],
+        "stageModeOverride": "read_only",
+        "maxOutputTokens": 1000,
+        "focusDirective": "## Focused Responsibility: BA Requirements Only\nDeliver concise REQ-01..N acceptance criteria and edge cases (max 25 bullets). Do not inspect code files unless needed."
+      },
+      {
+        "id": "devops_only",
+        "matchRegex": "\\b(deploy|deployment|docker|dockerfile|k8s|kubernetes|helm|ci\\/?cd|rollout|publish)\\b",
+        "excludeRegex": "\\b(implement|add\\s+feature|create\\s+api|add\\s+api|react|socket|home\\s*page|fix\\s+bug)\\b",
+        "stageIds": ["devops_deployment"],
+        "maxOutputTokens": 1000
+      }
+    ],
+    "domainRules": [
+      {
+        "domain": "ba",
+        "promptRegex": "\\b(prd|requirements?|user\\s+stor(?:y|ies)|acceptance\\s+criteria|uat|full\\s+stack|multi-stage|product\\s+spec)\\b",
+        "includeDomainsOnMatch": ["lead", "dev", "qa", "uat"]
+      },
+      {
+        "domain": "api",
+        "promptRegex": "\\b(api|endpoint|endpoints|route|routes|controller|socket|websocket|ws|realtime|auth|middleware|backend|server|feature)\\b",
+        "includeDomainsOnMatch": ["lead", "dev", "qa"]
+      },
+      {
+        "domain": "ui",
+        "promptRegex": "\\b(ui|ux|react|home\\s*page|homepage|component|page|modal|tailwind|css|html|frontend|dashboard|view)\\b",
+        "includeDomainsOnMatch": ["lead", "dev", "qa"]
+      },
+      {
+        "domain": "db",
+        "promptRegex": "\\b(db|database|sql|sqlite|postgres|schema|migration|table|model|crud)\\b",
+        "includeDomainsOnMatch": ["lead", "dev", "qa"]
+      },
+      {
+        "domain": "qa",
+        "promptRegex": "\\b(test|tests|jest|vitest|qa|verify|bug|fix)\\b",
+        "includeDomainsOnMatch": ["lead", "dev", "qa"]
+      },
+      {
+        "domain": "devops",
+        "promptRegex": "\\b(deploy|deployment|docker|dockerfile|kubernetes|k8s|helm|ci\\/?cd|release)\\b",
+        "includeDomainsOnMatch": ["devops"]
+      }
+    ]
+  },
   "stages": [
     {
       "id": "ba_requirements",
@@ -18,13 +93,17 @@
       "kind": "sequential",
       "executionMode": "sequential",
       "condition": "when_needed",
+      "roleMode": "read_only",
+      "isLeadPlanner": true,
+      "domainTags": ["ba"],
+      "maxOutputTokens": 1100,
       "enabled": true,
       "maxAgents": 1,
       "assignedAgents": [
         "ba-agent"
       ],
       "boundSkills": [],
-      "prompt": "Act strictly as BA Agent (read-only; zero code edits). Produce a Working-Backwards Requirements Spec containing: (1) Problem & Personas, (2) Numbered Requirements REQ-01..N with testable Given/When/Then acceptance criteria across UI/UX, API behavior, and SQL persistence, (3) Business edge cases & error copy expectations, and (4) Explicit Non-Goals (out of scope).",
+      "prompt": "Act strictly as BA Agent (read-only; zero code edits). Output a concise Working-Backwards Requirements Spec: REQ-01..N with terse Given/When/Then criteria, edge cases, and explicit Non-Goals.",
       "nextStages": [
         "team_lead_architecture"
       ]
@@ -35,13 +114,17 @@
       "kind": "sequential",
       "executionMode": "sequential",
       "condition": "when_needed",
+      "roleMode": "read_only",
+      "isLeadPlanner": true,
+      "domainTags": ["lead"],
+      "maxOutputTokens": 1200,
       "enabled": true,
       "maxAgents": 1,
       "assignedAgents": [
         "team-lead-agent"
       ],
       "boundSkills": [],
-      "prompt": "Act strictly as Team Lead Agent (read-only; zero code edits). Inspect the repository and lock cross-layer technical contracts upfront before coding: (1) Database/SQL schema, constraints & indexes, (2) API/Node.js endpoint, validation & status code contracts, (3) JavaScript shared utility contracts, and (4) UI/UX React.js modular component tree & URL-param state retention. Shard work into up to 10 conflict-free parallel developer lanes (W1..W10) with strictly disjoint ownedPaths[].",
+      "prompt": "Act strictly as Team Lead Agent (read-only; zero code edits). Batch-read target files once and lock concise contracts (DB, API, UI, ownedPaths[]) for implementation.",
       "nextStages": [
         "parallel_developers"
       ]
@@ -52,6 +135,10 @@
       "kind": "parallel",
       "executionMode": "parallel",
       "condition": "when_needed",
+      "roleMode": "write",
+      "domainTags": ["dev", "api", "ui", "db"],
+      "compactWhenSmall": true,
+      "maxOutputTokens": 2400,
       "enabled": true,
       "maxAgents": 10,
       "assignedAgents": [
@@ -63,7 +150,7 @@
         "senior-fullstack-engineer"
       ],
       "boundSkills": [],
-      "prompt": "Execute Team Lead's locked contracts across up to 10 parallel specialist developer lanes with strictly disjoint ownedPaths[] (API/Node.js backend via api-agent & nodejs-agent, React UI/UX via ui-ux-agent, SQL schemas/migrations via database-agent, shared JS utilities via javascript-agent, and integration + green typecheck/build verification via senior-fullstack-engineer). Load relevant skills dynamically via load_skill as needed.",
+      "prompt": "Execute the locked contracts cleanly with minimal tool turns, disjoint ownedPaths[], and clean verification. Report concise changed files & test status only (never paste full files).",
       "nextStages": [
         "qa_manual_verification"
       ]
@@ -74,6 +161,10 @@
       "kind": "gate",
       "executionMode": "parallel",
       "condition": "when_needed",
+      "roleMode": "read_only",
+      "domainTags": ["qa"],
+      "compactWhenSmall": true,
+      "maxOutputTokens": 1100,
       "enabled": true,
       "maxAgents": 3,
       "assignedAgents": [
@@ -82,7 +173,7 @@
       "boundSkills": [],
       "failBackToLastDeveloper": true,
       "failStageId": "parallel_developers",
-      "prompt": "Execute 3 parallel Manual QA verification tracks WITHOUT modifying application source code: Track 1 (Functional & E2E Journeys across UI/UX, API, JS & SQL matching REQ-01..N), Track 2 (Negative, Validation/Auth HTTP 4xx, Concurrency, SQL constraint edge cases & Refresh URL retention), Track 3 (UI/UX layout, loading/error states, zero console errors & visual consistency). Load skills dynamically as needed and emit qa_manual_verdict (PASSED or FAILED with exact repro steps).",
+      "prompt": "Verify implemented behavior and tests read-only (functional routes, negative validation/4xx edge cases, UI/DOM state if applicable). Emit qa_manual_verdict (PASSED or FAILED) with a compact result table.",
       "nextStages": [
         "ba_uat_signoff"
       ]
@@ -93,13 +184,16 @@
       "kind": "sequential",
       "executionMode": "sequential",
       "condition": "when_needed",
+      "roleMode": "read_only",
+      "domainTags": ["uat"],
+      "maxOutputTokens": 800,
       "enabled": true,
       "maxAgents": 1,
       "assignedAgents": [
         "ba-agent"
       ],
       "boundSkills": [],
-      "prompt": "Act strictly as BA Agent (read-only). Audit delivered functionality and all 3 QA verification reports against Stage 1 REQ-01..N Given/When/Then acceptance criteria. Confirm zero scope gaps and emit final ba_uat_signoff verdict (APPROVED or GAPS_FOUND) before DevOps deployment.",
+      "prompt": "Act strictly as BA Agent (read-only). Audit QA results against REQ-01..N concisely and emit final ba_uat_signoff verdict (APPROVED or GAPS_FOUND).",
       "nextStages": [
         "devops_deployment"
       ]
@@ -110,13 +204,16 @@
       "kind": "sequential",
       "executionMode": "sequential",
       "condition": "when_needed",
+      "roleMode": "write",
+      "domainTags": ["devops"],
+      "maxOutputTokens": 1000,
       "enabled": true,
       "maxAgents": 1,
       "assignedAgents": [
         "devops-agent"
       ],
       "boundSkills": [],
-      "prompt": "Act strictly as DevOps Agent after BA acceptance approval. Verify production build, container/cloud manifests (Dockerfile, Kubernetes/Formation/CI configs without touching application source code), execute deployment/rollout commands cleanly, verify live health probes and migrations, and emit a structured devops_release_report with rollback details.",
+      "prompt": "Act strictly as DevOps Agent. Verify build, container/deployment manifests, execute rollout, probe live health, and emit concise devops_release_report.",
       "nextStages": []
     }
   ],

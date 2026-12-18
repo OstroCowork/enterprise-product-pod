@@ -12,10 +12,10 @@
   "audience": "system_only",
   "description": "Real-world top-tech delivery pod: BA Requirements -> Team Lead Plan -> 10 parallel Developers (API, UI/UX, Database, Node.js, JS) -> 3 parallel QA Manual tracks -> BA Sign-Off -> DevOps Deployment.",
   "routingPolicy": {
-    "smallWorkspaceMaxEntries": 12,
-    "defaultMaxOutputTokens": 2600,
-    "stageSummaryMaxChars": 1500,
-    "sharedBlackboardMaxChars": 12000,
+    "smallWorkspaceMaxEntries": 16,
+    "defaultMaxOutputTokens": 2200,
+    "stageSummaryMaxChars": 1200,
+    "sharedBlackboardMaxChars": 10000,
     "compactAgentRules": [
       {
         "matchRegex": "\\b(ui|ux|react|home\\s*page|homepage|dashboard|frontend|html|css|view)\\b",
@@ -75,7 +75,7 @@
     "domainRules": [
       {
         "domain": "ba",
-        "promptRegex": "\\b(prd|requirements?|user\\s+stor(?:y|ies)|acceptance\\s+criteria|uat|full\\s+stack|multi-stage|product\\s+spec)\\b",
+        "promptRegex": "\\b(prd|requirements?|user\\s+stor(?:y|ies)|acceptance\\s+criteria|uat|full\\s+stack|multi-stage|product\\s+spec|home\\s*page|homepage|dashboard|feature)\\b",
         "includeDomainsOnMatch": ["lead", "dev", "qa", "uat"]
       },
       {
@@ -115,8 +115,13 @@
       "roleMode": "read_only",
       "isLeadPlanner": true,
       "domainTags": ["ba"],
-      "maxTurns": 3,
-      "maxOutputTokens": 1800,
+      "maxTurns": 1,
+      "maxOutputTokens": 700,
+      "modelRouting": {
+        "mode": "tier",
+        "tier": "fast",
+        "effort": "low"
+      },
       "enabled": true,
       "maxAgents": 1,
       "assignedAgents": [
@@ -138,8 +143,8 @@
       "isLeadPlanner": true,
       "skipWhenCompactSingleLane": true,
       "domainTags": ["lead"],
-      "maxTurns": 4,
-      "maxOutputTokens": 2200,
+      "maxTurns": 3,
+      "maxOutputTokens": 1600,
       "modelRouting": {
         "mode": "tier",
         "tier": "reasoning",
@@ -165,8 +170,8 @@
       "roleMode": "write",
       "domainTags": ["dev", "api", "ui", "db"],
       "compactWhenSmall": true,
-      "maxTurns": 6,
-      "maxOutputTokens": 3600,
+      "maxTurns": 4,
+      "maxOutputTokens": 3200,
       "modelRouting": {
         "mode": "tier",
         "tier": "coding",
@@ -194,11 +199,11 @@
       "kind": "gate",
       "executionMode": "parallel",
       "condition": "when_needed",
-      "roleMode": "read_only",
+      "roleMode": "write",
       "domainTags": ["qa"],
       "compactWhenSmall": true,
-      "maxTurns": 3,
-      "maxOutputTokens": 1800,
+      "maxTurns": 2,
+      "maxOutputTokens": 1400,
       "modelRouting": {
         "mode": "tier",
         "tier": "fast",
@@ -225,8 +230,8 @@
       "condition": "when_needed",
       "roleMode": "read_only",
       "domainTags": ["uat"],
-      "maxTurns": 2,
-      "maxOutputTokens": 1400,
+      "maxTurns": 1,
+      "maxOutputTokens": 600,
       "modelRouting": {
         "mode": "tier",
         "tier": "fast",

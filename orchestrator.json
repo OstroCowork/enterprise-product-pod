@@ -128,6 +128,7 @@
         "ba-agent"
       ],
       "boundSkills": [],
+      "needs": [{ "capability": "issue-tracker", "required": false }],
       "prompt": "Act strictly as BA Agent (read-only; zero code edits). Output a concise Working-Backwards Requirements Spec: REQ-01..N with terse Given/When/Then criteria, edge cases, and explicit Non-Goals.",
       "nextStages": [
         "team_lead_architecture"
@@ -156,6 +157,7 @@
         "team-lead-agent"
       ],
       "boundSkills": [],
+      "needs": [{ "capability": "issue-tracker", "required": false }],
       "prompt": "Act strictly as Team Lead Agent (read-only; zero code edits). Batch-read target files once and lock concise contracts (DB, API, UI, ownedPaths[]) for implementation.",
       "nextStages": [
         "parallel_developers"
@@ -188,6 +190,7 @@
         "senior-fullstack-engineer"
       ],
       "boundSkills": [],
+      "needs": [{ "capability": "issue-tracker", "required": false }],
       "prompt": "Execute the locked contracts cleanly with minimal tool turns, disjoint ownedPaths[], and clean verification. Report concise changed files & test status only (never paste full files).",
       "nextStages": [
         "qa_manual_verification"
@@ -215,6 +218,7 @@
         "qa-agent"
       ],
       "boundSkills": [],
+      "needs": [{ "capability": "issue-tracker", "required": false }],
       "failBackToLastDeveloper": true,
       "failStageId": "parallel_developers",
       "prompt": "Verify implemented behavior and tests read-only (functional routes, negative validation/4xx edge cases, UI/DOM state if applicable). Emit qa_manual_verdict (PASSED or FAILED) with a compact result table.",
@@ -243,6 +247,7 @@
         "ba-agent"
       ],
       "boundSkills": [],
+      "needs": [{ "capability": "issue-tracker", "required": false }],
       "prompt": "Act strictly as BA Agent (read-only). Audit QA results against REQ-01..N concisely and emit final ba_uat_signoff verdict (APPROVED or GAPS_FOUND).",
       "nextStages": [
         "devops_deployment"
@@ -269,6 +274,7 @@
         "devops-agent"
       ],
       "boundSkills": [],
+      "needs": [{ "capability": "issue-tracker", "required": false }],
       "prompt": "Act strictly as DevOps Agent. Verify build, container/deployment manifests, execute rollout, probe live health, and emit concise devops_release_report.",
       "nextStages": []
     }

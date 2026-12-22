@@ -12,7 +12,7 @@
   "audience": "system_only",
   "description": "Real-world top-tech delivery pod: BA Requirements -> Team Lead Plan -> 10 parallel Developers (API, UI/UX, Database, Node.js, JS) -> 3 parallel QA Manual tracks -> BA Sign-Off -> DevOps Deployment.",
   "routingPolicy": {
-    "routingInstruction": "Route stages strictly by user intent and each stage's agentType (no keyword matching): (1) New feature/page/product delivery: start with business_analyst (clarify unclear requirements via ask_user_input, write spec, create parent ticket and assign to tech_lead) -> tech_lead (review ticket, create sub-tickets and disjoint file assignments) -> matching developer/ui_ux_designer/database_engineer types -> qa (testing) -> business_analyst UAT sign-off. (2) Code review / audit: skip business_analyst; run tech_lead (+ developer/devops in read_only mode if full review requested) with dedupeFilePartition=true so no two agents review the same file twice. (3) Pure QA/API verification: run qa in read_only mode. (4) Pure deployment/infra: run devops only.",
+    "routingInstruction": "Route stages strictly by user intent, Prior Turn Context, and each stage's agentType (no keyword matching): (1) Follow-up/clarification on an unfinished action (e.g. server restart/deploy): continue ONLY the stage that handled the prior unfinished action (e.g. devops) so it completes and verifies the task. (2) New feature/page/product delivery: start with business_analyst (clarify unclear requirements via ask_user_input, write spec, create parent ticket and assign to tech_lead) -> tech_lead (review ticket, create sub-tickets and disjoint file assignments) -> matching developer/ui_ux_designer/database_engineer types -> qa (testing) -> business_analyst UAT sign-off. (3) Code review / audit: skip business_analyst; run tech_lead (+ developer/devops in read_only mode if full review requested) with dedupeFilePartition=true so no two agents review the same file twice. (4) Pure QA/API verification: run qa in read_only mode. (5) Pure runtime/start/stop/restart/deployment/infra: run devops only.",
     "smallWorkspaceMaxEntries": 16,
     "defaultMaxOutputTokens": 2200,
     "stageSummaryMaxChars": 1200,
@@ -170,6 +170,7 @@
       "executionMode": "parallel",
       "condition": "when_needed",
       "roleMode": "write",
+      "requireToolEvidence": true,
       "domainTags": ["dev", "api", "ui", "db"],
       "compactWhenSmall": true,
       "maxTurns": 5,
@@ -203,6 +204,8 @@
       "executionMode": "parallel",
       "condition": "when_needed",
       "roleMode": "read_only",
+      "requireToolEvidence": true,
+      "toolEvidenceNudge": "Execute the required read/command verification tool(s) now and report verified results before emitting qa_manual_verdict.",
       "domainTags": ["qa"],
       "compactWhenSmall": true,
       "maxTurns": 4,
@@ -261,6 +264,8 @@
       "executionMode": "sequential",
       "condition": "when_needed",
       "roleMode": "write",
+      "requireToolEvidence": true,
+      "toolEvidenceNudge": "Execute the required shell/runtime tool(s) now and observe real output before emitting devops_release_report (never hand back manual commands).",
       "domainTags": ["devops"],
       "maxTurns": 5,
       "maxOutputTokens": 2400,
@@ -276,7 +281,7 @@
       ],
       "boundSkills": [],
       "needs": [{ "capability": "issue-tracker", "required": false }],
-      "prompt": "Act strictly as DevOps Agent. Verify build, container/deployment manifests, execute rollout, probe live health, and emit concise devops_release_report.",
+      "prompt": "Act strictly as DevOps Agent. For live runtime operations (start/stop/restart/status/port checks), immediately execute run_command FIRST (check lsof/ps, stop old PID if running, start detached with quoted paths like \"$PWD\", and probe HTTP/port health)—never spend all turns searching for Docker/K8s manifests on plain apps or hand back manual restart commands. For deployments, verify build/manifests, execute rollout, probe live health, and emit concise devops_release_report.",
       "nextStages": []
     }
   ],

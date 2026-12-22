@@ -12,13 +12,14 @@
   "audience": "system_only",
   "description": "Real-world top-tech delivery pod: BA Requirements -> Team Lead Plan -> 10 parallel Developers (API, UI/UX, Database, Node.js, JS) -> 3 parallel QA Manual tracks -> BA Sign-Off -> DevOps Deployment.",
   "routingPolicy": {
+    "routingInstruction": "Route stages strictly by user intent and each stage's agentType (no keyword matching): (1) New feature/page/product delivery: start with business_analyst (clarify unclear requirements via ask_user_input, write spec, create parent ticket and assign to tech_lead) -> tech_lead (review ticket, create sub-tickets and disjoint file assignments) -> matching developer/ui_ux_designer/database_engineer types -> qa (testing) -> business_analyst UAT sign-off. (2) Code review / audit: skip business_analyst; run tech_lead (+ developer/devops in read_only mode if full review requested) with dedupeFilePartition=true so no two agents review the same file twice. (3) Pure QA/API verification: run qa in read_only mode. (4) Pure deployment/infra: run devops only.",
     "smallWorkspaceMaxEntries": 16,
     "defaultMaxOutputTokens": 2200,
     "stageSummaryMaxChars": 1200,
     "sharedBlackboardMaxChars": 10000,
     "compactAgentRules": [
       {
-        "matchRegex": "\\b(ui|ux|react|home\\s*page|homepage|dashboard|frontend|html|css|view)\\b",
+        "matchRegex": "\\b(ui|ux|react|page|screen|form|contact|landing|home\\s*page|homepage|dashboard|frontend|component|modal|navbar|footer|layout|html|css|view)\\b",
         "agentIds": ["ui-ux-agent"]
       },
       {
@@ -75,7 +76,7 @@
     "domainRules": [
       {
         "domain": "ba",
-        "promptRegex": "\\b(prd|requirements?|user\\s+stor(?:y|ies)|acceptance\\s+criteria|uat|full\\s+stack|multi-stage|product\\s+spec|home\\s*page|homepage|dashboard|feature)\\b",
+        "promptRegex": "\\b(prd|requirements?|user\\s+stor(?:y|ies)|acceptance\\s+criteria|uat|full\\s+stack|multi-stage|product\\s+spec|need|want|build|create|add|design|develop|implement|page|screen|form|contact|landing|home\\s*page|homepage|dashboard|feature|module|workflow|portal|checkout|login|signup|register|profile|settings)\\b",
         "includeDomainsOnMatch": ["lead", "dev", "qa", "uat"]
       },
       {
@@ -115,8 +116,8 @@
       "roleMode": "read_only",
       "isLeadPlanner": true,
       "domainTags": ["ba"],
-      "maxTurns": 1,
-      "maxOutputTokens": 700,
+      "maxTurns": 3,
+      "maxOutputTokens": 900,
       "modelRouting": {
         "mode": "tier",
         "tier": "fast",
@@ -129,7 +130,7 @@
       ],
       "boundSkills": [],
       "needs": [{ "capability": "issue-tracker", "required": false }],
-      "prompt": "Act strictly as BA Agent (read-only; zero code edits). Output a concise Working-Backwards Requirements Spec: REQ-01..N with terse Given/When/Then criteria, edge cases, and explicit Non-Goals.",
+      "prompt": "Act strictly as BA Agent (read-only; zero source code reads/edits). Treat the user as the Product Owner. Always produce a clear, actionable Requirements Plan (REQ-01..N with Given/When/Then acceptance criteria, edge cases, and Non-Goals) for any new feature or change request. If key business requirements are ambiguous, ask concise clarifying questions via ask_user_input first.",
       "nextStages": [
         "team_lead_architecture"
       ]
@@ -142,10 +143,9 @@
       "condition": "when_needed",
       "roleMode": "read_only",
       "isLeadPlanner": true,
-      "skipWhenCompactSingleLane": true,
       "domainTags": ["lead"],
-      "maxTurns": 3,
-      "maxOutputTokens": 1600,
+      "maxTurns": 2,
+      "maxOutputTokens": 650,
       "modelRouting": {
         "mode": "tier",
         "tier": "reasoning",
@@ -158,7 +158,7 @@
       ],
       "boundSkills": [],
       "needs": [{ "capability": "issue-tracker", "required": false }],
-      "prompt": "Act strictly as Team Lead Agent (read-only; zero code edits). Batch-read target files once and lock concise contracts (DB, API, UI, ownedPaths[]) for implementation.",
+      "prompt": "Act strictly as Team Lead / Architect (read-only; zero code edits). Do NOT analyze the whole project or re-derive requirements—use BA requirements directly. Check at most top-level layout or entrypoint once if needed, then lock concise contracts (DB, API, UI, ownedPaths[]) and sub-tickets for Developers.",
       "nextStages": [
         "parallel_developers"
       ]
@@ -172,8 +172,8 @@
       "roleMode": "write",
       "domainTags": ["dev", "api", "ui", "db"],
       "compactWhenSmall": true,
-      "maxTurns": 4,
-      "maxOutputTokens": 3200,
+      "maxTurns": 5,
+      "maxOutputTokens": 2200,
       "modelRouting": {
         "mode": "tier",
         "tier": "coding",
@@ -191,7 +191,7 @@
       ],
       "boundSkills": [],
       "needs": [{ "capability": "issue-tracker", "required": false }],
-      "prompt": "Execute the locked contracts cleanly with minimal tool turns, disjoint ownedPaths[], and clean verification. Report concise changed files & test status only (never paste full files).",
+      "prompt": "Execute your assigned implementation in at most 5 turns: (1) Batch all needed file reads into ONE read_files([...]) call on turn 0 (never read files one-by-one across turns). (2) Stay strictly within your layer/ownedPaths[] (UI/UX edits HTML/CSS/client assets only; Backend API edits server routes/middleware only—never edit another parallel developer's files). (3) Apply edits directly, run at most 1 concise verification command, and report only changed files + check status (never paste full files).",
       "nextStages": [
         "qa_manual_verification"
       ]
@@ -202,11 +202,11 @@
       "kind": "gate",
       "executionMode": "parallel",
       "condition": "when_needed",
-      "roleMode": "write",
+      "roleMode": "read_only",
       "domainTags": ["qa"],
       "compactWhenSmall": true,
-      "maxTurns": 2,
-      "maxOutputTokens": 1400,
+      "maxTurns": 4,
+      "maxOutputTokens": 900,
       "modelRouting": {
         "mode": "tier",
         "tier": "fast",
@@ -248,6 +248,7 @@
       ],
       "boundSkills": [],
       "needs": [{ "capability": "issue-tracker", "required": false }],
+      "failBackToLastDeveloper": true,
       "prompt": "Act strictly as BA Agent (read-only). Audit QA results against REQ-01..N concisely and emit final ba_uat_signoff verdict (APPROVED or GAPS_FOUND).",
       "nextStages": [
         "devops_deployment"
